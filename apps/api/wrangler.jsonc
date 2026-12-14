@@ -1,0 +1,18 @@
+{
+  // API do Metaly — Cloudflare Workers. O nome do Worker (focusmind-api) é legado interno da infraestrutura.
+  // Segredos (DATABASE_URL, BETTER_AUTH_SECRET, GOOGLE_CLIENT_SECRET) entram
+  // via `wrangler secret put` / dashboard, nunca neste arquivo.
+  "name": "focusmind-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "vars": {
+    "BETTER_AUTH_URL": "https://focusmind-api.studyplanner024.workers.dev",
+    "GOOGLE_CLIENT_ID": "147032410659-u9hpik2ttie4jar0gof1l6iug5ssmv4n.apps.googleusercontent.com"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "SYNC_DO", "class_name": "SyncDO" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SyncDO"] }
+  ]
+}

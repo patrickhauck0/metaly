@@ -1,0 +1,34 @@
+[package]
+name = "metaly"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.94"
+
+[lib]
+name = "metaly_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = ["tray-icon", "image-png"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri-plugin-single-instance = { version = "2.5.5", features = ["deep-link"] }
+tauri-plugin-notification = "2.8.1"
+tauri-plugin-global-shortcut = "2.4.1"
+tauri-plugin-deep-link = "2.6.3"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-sql = { version = "2.7.0", features = ["sqlite"] }
+# keyring sem feature de plataforma usa mock em memória e o token nunca
+# persiste — feature nativa por plataforma é obrigatória.
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3.6.1", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6.1", features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6.1", features = ["sync-secret-service"] }

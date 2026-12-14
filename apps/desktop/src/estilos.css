@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/* Tokens semânticos em camadas: papel quente, tinta e verde-musgo.
+   Sidebar tingida pelo preset (versão escura saturada no claro, mais
+   profunda/dessaturada no escuro). Sem gradiente/glass (blur só em
+   overlay de modal e cabeçalho sticky da agenda). Componentes usam só
+   nomes semânticos; nenhum hex solto fora daqui. */
+:root, [data-theme="claro"] {
+  --bg: #F6F3EC; --surface: #FFFEF9; --surface-2: #F0EBDF; --elevado: #FFFFFF;
+  --hover: #EAE4D5; --muted: #F0EBDF;
+  --texto: #20241F; --texto-suave: #62685F;
+  --borda: #E5DFD1; --borda-forte: #CDC5AF;
+  --toast: #232A23; --toast-texto: #F2F0E8;
+  --sombra-sm: 0 1px 2px rgba(32, 36, 31, 0.06), 0 1px 3px rgba(32, 36, 31, 0.05);
+  --sombra-md: 0 4px 14px rgba(32, 36, 31, 0.10), 0 2px 5px rgba(32, 36, 31, 0.06);
+  --sombra-lg: 0 16px 40px rgba(32, 36, 31, 0.18), 0 4px 12px rgba(32, 36, 31, 0.10);
+  --sucesso: #2E7D4F; --sucesso-soft: #E0EFE3;
+  --aviso: #9A6B0F; --aviso-soft: #F5EAD0;
+  --perigo: #B23A2E; --perigo-soft: #F6E0DC; --on-perigo: #FFFEF9;
+  --info: #2C5F7C; --info-soft: #DEEAF1;
+}
+[data-theme="escuro"] {
+  --bg: #141613; --surface: #1D201C; --surface-2: #252924; --elevado: #2B2F29;
+  --hover: #2E332C; --muted: #252924;
+  --texto: #F1EFE7; --texto-suave: #A8AEA2;
+  --borda: #2C312B; --borda-forte: #47503F;
+  --toast: #2E362E; --toast-texto: #F2F0E8;
+  --sombra-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --sombra-md: 0 4px 14px rgba(0, 0, 0, 0.40), 0 2px 5px rgba(0, 0, 0, 0.30);
+  --sombra-lg: 0 16px 40px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.40);
+  --sucesso: #7FC79B; --sucesso-soft: #22362A;
+  --aviso: #DDBB6A; --aviso-soft: #38311D;
+  --perigo: #E88A7D; --perigo-soft: #3B2622; --on-perigo: #2A140F;
+  --info: #8FC0D8; --info-soft: #22333C;
+}
+/* Presets: accent, hover, soft, texto sobre accent e accent claro p/ toast. */
+[data-preset="musgo"] { --accent: #3F6B4F; --accent-hover: #345C43; --accent-soft: #E3EBDD; --on-accent: #FFFEF9; --toast-accent: #A9CBA9; }
+[data-theme="escuro"][data-preset="musgo"] { --accent: #8FB996; --accent-hover: #A3C7A9; --accent-soft: #26362B; --on-accent: #14201A; --toast-accent: #A9CBA9; }
+[data-preset="terracota"] { --accent: #B65435; --accent-hover: #9E482B; --accent-soft: #F3E0D6; --on-accent: #FFFEF9; --toast-accent: #EFB49C; }
+[data-theme="escuro"][data-preset="terracota"] { --accent: #E08A67; --accent-hover: #EAA082; --accent-soft: #3B2922; --on-accent: #2A160D; --toast-accent: #EFB49C; }
+[data-preset="petroleo"] { --accent: #25636B; --accent-hover: #1E535B; --accent-soft: #DCEAEB; --on-accent: #FFFEF9; --toast-accent: #A5D2D8; }
+[data-theme="escuro"][data-preset="petroleo"] { --accent: #7FB8BE; --accent-hover: #97C7CC; --accent-soft: #21373A; --on-accent: #0F2023; --toast-accent: #A5D2D8; }
+[data-preset="ocre"] { --accent: #8A5E0B; --accent-hover: #75500A; --accent-soft: #F2E6C8; --on-accent: #FFFEF9; --toast-accent: #EAC987; }
+[data-theme="escuro"][data-preset="ocre"] { --accent: #D9AE5F; --accent-hover: #E4C07E; --accent-soft: #38301F; --on-accent: #241A05; --toast-accent: #EAC987; }
+
+/* Sidebar por preset x tema: claro = escura saturada da cor do preset;
+   escuro = ainda mais profunda e dessaturada. Textos tintados da mesma
+   família, contraste legível nos 8 combos. Ação (Nova tarefa) clara
+   sobre a sidebar escura no tema claro; accent claro no escuro. */
+[data-preset="musgo"] { --sidebar: #24382A; --sidebar-texto: #EDF3E8; --sidebar-suave: #A9BCA6; }
+[data-preset="terracota"] { --sidebar: #4A2718; --sidebar-texto: #F7E9DF; --sidebar-suave: #D8B096; }
+[data-preset="petroleo"] { --sidebar: #17383E; --sidebar-texto: #E4F1F1; --sidebar-suave: #A3C2C6; }
+[data-preset="ocre"] { --sidebar: #40300E; --sidebar-texto: #F6ECD4; --sidebar-suave: #D2B887; }
+[data-theme="escuro"][data-preset="musgo"] { --sidebar: #151E17; --sidebar-texto: #E6EDE2; --sidebar-suave: #95A691; }
+[data-theme="escuro"][data-preset="terracota"] { --sidebar: #2A190F; --sidebar-texto: #F1E2D6; --sidebar-suave: #BC957C; }
+[data-theme="escuro"][data-preset="petroleo"] { --sidebar: #0F252A; --sidebar-texto: #DFECEC; --sidebar-suave: #89AAAC; }
+[data-theme="escuro"][data-preset="ocre"] { --sidebar: #271F0E; --sidebar-texto: #EFE5CC; --sidebar-suave: #B6A27B; }
+:root, [data-theme="claro"] {
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-ativo: color-mix(in srgb, var(--toast-accent) 30%, transparent);
+  --sidebar-acao: var(--toast-accent);
+  --sidebar-acao-hover: color-mix(in srgb, var(--toast-accent) 82%, white);
+  --sidebar-acao-texto: color-mix(in srgb, var(--accent) 78%, black);
+}
+[data-theme="escuro"] {
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-ativo: color-mix(in srgb, var(--accent) 26%, transparent);
+  --sidebar-acao: var(--accent);
+  --sidebar-acao-hover: var(--accent-hover);
+  --sidebar-acao-texto: var(--on-accent);
+}
+
+:root {
+  --anel-foco: color-mix(in srgb, var(--accent) 38%, transparent);
+  --movimento: 140ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@theme inline {
+  --color-fundo: var(--bg);
+  --color-superficie: var(--surface);
+  --color-superficie-2: var(--surface-2);
+  --color-elevado: var(--elevado);
+  --color-hover: var(--hover);
+  --color-suave: var(--muted);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-borda: var(--borda);
+  --color-borda-forte: var(--borda-forte);
+  --color-destaque: var(--accent);
+  --color-destaque-hover: var(--accent-hover);
+  --color-destaque-suave: var(--accent-soft);
+  --color-sobre-destaque: var(--on-accent);
+  --color-lateral: var(--sidebar);
+  --color-lateral-texto: var(--sidebar-texto);
+  --color-lateral-suave: var(--sidebar-suave);
+  --color-lateral-hover: var(--sidebar-hover);
+  --color-lateral-ativo: var(--sidebar-ativo);
+  --color-lateral-acao: var(--sidebar-acao);
+  --color-lateral-acao-hover: var(--sidebar-acao-hover);
+  --color-lateral-acao-texto: var(--sidebar-acao-texto);
+  --color-toast: var(--toast);
+  --color-toast-texto: var(--toast-texto);
+  --color-toast-destaque: var(--toast-accent);
+  --color-sucesso: var(--sucesso);
+  --color-sucesso-suave: var(--sucesso-soft);
+  --color-aviso: var(--aviso);
+  --color-aviso-suave: var(--aviso-soft);
+  --color-perigo: var(--perigo);
+  --color-perigo-suave: var(--perigo-soft);
+  --color-sobre-perigo: var(--on-perigo);
+  --color-info: var(--info);
+  --color-info-suave: var(--info-soft);
+  --shadow-sm: var(--sombra-sm);
+  --shadow-md: var(--sombra-md);
+  --shadow-lg: var(--sombra-lg);
+  --shadow-xl: var(--sombra-lg);
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --radius-pequeno: 8px;
+  --radius-nav: 10px;
+  --radius-medio: 12px;
+  --radius-grande: 16px;
+  --radius-modal: 20px;
+  --radius-pill: 999px;
+}
+
+body { background: var(--bg); color: var(--texto); font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, select, textarea { color: var(--texto); }
+input[type="checkbox"] { accent-color: var(--accent); }
+::selection { background: var(--accent-soft); }
+
+/* Movimento global discreto; arrasto e reduced-motion desligam. */
+:where(button, a, input, select, textarea, [role="button"], li, summary) {
+  transition:
+    background-color var(--movimento), border-color var(--movimento),
+    color var(--movimento), opacity var(--movimento),
+    box-shadow var(--movimento), transform var(--movimento);
+}
+.sem-transicao, .sem-transicao * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scrollbar fina temática. */
+* { scrollbar-width: thin; scrollbar-color: var(--borda-forte) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--borda-forte); border-radius: 999px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Entradas. */
+@keyframes surgir { from { opacity: 0; transform: translateY(8px); } }
+@keyframes painel-entrar { from { opacity: 0; transform: translateX(16px); } }
+@keyframes modal-entrar { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@keyframes toast-entrar { from { opacity: 0; transform: translate(-50%, 10px); } }
+@keyframes check-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } }
+@keyframes pulso { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.anim-surgir { animation: surgir 220ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.anim-painel { animation: painel-entrar 200ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.anim-modal { animation: modal-entrar 180ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.anim-toast { animation: toast-entrar 200ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.anim-check { animation: check-pop 220ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.anim-pulso { animation: pulso 1.8s ease-in-out infinite; }
+
+.sombra-painel { box-shadow: -12px 0 32px rgba(32, 36, 31, 0.10); }
+[data-theme="escuro"] .sombra-painel { box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45); }
+
+/* Fundo pontilhado sutil do login (pontos, não gradiente de cor). */
+.fundo-pontos {
+  background-image: radial-gradient(var(--borda) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+
+/* Amostras dos presets de aparência (valores dos tokens acima). */
+.amostra-preset[data-preset-amostra="musgo"] { background: #3F6B4F; }
+.amostra-preset[data-preset-amostra="terracota"] { background: #B65435; }
+.amostra-preset[data-preset-amostra="petroleo"] { background: #25636B; }
+.amostra-preset[data-preset-amostra="ocre"] { background: #8A5E0B; }

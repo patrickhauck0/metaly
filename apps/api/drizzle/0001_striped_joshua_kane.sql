@@ -1,0 +1,1 @@
+ALTER TABLE "sync_ops" ADD COLUMN "hash" text;

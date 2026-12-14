@@ -1,0 +1,4 @@
+# Copie para .dev.vars (nunca commitar) e preencha localmente.
+DATABASE_URL=
+BETTER_AUTH_SECRET=
+GOOGLE_CLIENT_SECRET=
