@@ -135,20 +135,20 @@ describe('ignorar atrasadas na Semana', () => {
 });
 
 describe('sidebar acompanha tema e preset', () => {
-  it('tokens --sidebar definidos nos 8 combos preset x tema, todos distintos', () => {
+  it('tokens --sidebar definidos nos 16 combos preset x tema, todos distintos', () => {
     const combos = [...css.matchAll(
       /^\[data-preset="(\w+)"\] \{ --sidebar: (#[0-9A-Fa-f]{6});/gm,
     )];
     const escuros = [...css.matchAll(
       /\[data-theme="escuro"\]\[data-preset="(\w+)"\] \{ --sidebar: (#[0-9A-Fa-f]{6});/g,
     )];
-    expect(combos.map((m) => m[1]).sort()).toEqual(
-      ['musgo', 'ocre', 'petroleo', 'terracota'],
-    );
-    expect(escuros.map((m) => m[1]).sort()).toEqual(
-      ['musgo', 'ocre', 'petroleo', 'terracota'],
-    );
+    const presets = [
+      'azul', 'grafite', 'musgo', 'ocre',
+      'petroleo', 'rosa', 'terracota', 'violeta',
+    ];
+    expect(combos.map((m) => m[1]).sort()).toEqual(presets);
+    expect(escuros.map((m) => m[1]).sort()).toEqual(presets);
     const valores = [...combos, ...escuros].map((m) => m[2].toLowerCase());
-    expect(new Set(valores).size).toBe(8);
+    expect(new Set(valores).size).toBe(16);
   });
 });

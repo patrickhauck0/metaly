@@ -161,7 +161,7 @@ describe('aparência encontrável nas configurações', () => {
     expect(aoMudar).toHaveBeenCalledWith(
       expect.objectContaining({ preset: 'terracota' }),
     );
-    for (const nome of ['Musgo', 'Petróleo', 'Ocre']) {
+    for (const nome of ['Musgo', 'Petróleo', 'Ocre', 'Violeta', 'Rosa', 'Azul', 'Grafite']) {
       expect(screen.getByRole('radio', { name: `Preset ${nome}` }))
         .toBeInTheDocument();
     }

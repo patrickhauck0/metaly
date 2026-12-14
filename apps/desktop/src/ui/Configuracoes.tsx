@@ -129,6 +129,8 @@ export interface OpcoesConta {
   email: string;
   aoExportar: () => Promise<void>;
   aoExcluir: (senhaAtual?: string) => Promise<void>;
+  /** Sair da conta (fica só aqui, fora da sidebar). */
+  aoSair?: () => Promise<void>;
 }
 
 const TEMAS: { valor: PreferenciaTema; rotulo: string; descricao: string }[] = [
@@ -142,6 +144,10 @@ const PRESETS: { valor: PresetCor; rotulo: string }[] = [
   { valor: 'terracota', rotulo: 'Terracota' },
   { valor: 'petroleo', rotulo: 'Petróleo' },
   { valor: 'ocre', rotulo: 'Ocre' },
+  { valor: 'violeta', rotulo: 'Violeta' },
+  { valor: 'rosa', rotulo: 'Rosa' },
+  { valor: 'azul', rotulo: 'Azul' },
+  { valor: 'grafite', rotulo: 'Grafite' },
 ];
 
 export function ModalConfiguracoes({
@@ -319,6 +325,25 @@ export function ModalConfiguracoes({
               <span className="text-sm">Prévia: tarefa de exemplo</span>
               <span className="ml-auto text-xs font-semibold text-destaque">hoje</span>
             </div>
+            <span className="mb-1.5 mt-5 block text-xs font-semibold text-texto-suave">
+              Interface
+            </span>
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={preferencias.dicasAtalhos}
+                  onChange={(e) => aoMudarPreferencias(
+                    { ...preferencias, dicasAtalhos: e.target.checked },
+                  )} />
+                Mostrar dicas de atalhos de teclado
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={preferencias.sidebarRecolhida}
+                  onChange={(e) => aoMudarPreferencias(
+                    { ...preferencias, sidebarRecolhida: e.target.checked },
+                  )} />
+                Sidebar minimalista (só ícones)
+              </label>
+            </div>
           </section>
         )}
 
@@ -453,6 +478,13 @@ export function ModalConfiguracoes({
               }}>
               Exportar meus dados (JSON)
             </button>
+            {conta.aoSair && (
+              <button type="button" disabled={contaOcupada}
+                className="ml-2 rounded-pill bg-superficie-2 px-4 py-2 text-sm font-medium hover:bg-hover active:scale-[0.98] disabled:opacity-60"
+                onClick={() => { void conta.aoSair?.(); }}>
+                Sair da conta
+              </button>
+            )}
             <div className="mt-5 border-t border-borda/70 pt-4">
               <h4 className="text-sm font-semibold text-perigo">Excluir conta</h4>
               <p className="mt-1 text-sm text-texto-suave">

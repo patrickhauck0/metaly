@@ -1,5 +1,6 @@
 export type PreferenciaTema = 'sistema' | 'claro' | 'escuro';
-export type PresetCor = 'musgo' | 'terracota' | 'petroleo' | 'ocre';
+export type PresetCor = 'musgo' | 'terracota' | 'petroleo' | 'ocre'
+  | 'violeta' | 'rosa' | 'azul' | 'grafite';
 
 export interface PreferenciasUi {
   tema: PreferenciaTema;
@@ -10,6 +11,10 @@ export interface PreferenciasUi {
   atalhoGlobal: string;
   /** Notificações locais ligadas neste aparelho. */
   notificacoes: boolean;
+  /** Dicas de atalho (kbd) visíveis na interface; desligado = mais limpo. */
+  dicasAtalhos: boolean;
+  /** Sidebar minimalista recolhida, só ícones. */
+  sidebarRecolhida: boolean;
 }
 
 export const ATALHO_GLOBAL_PADRAO = 'CommandOrControl+Shift+N';
@@ -21,6 +26,8 @@ export const PREFERENCIAS_PADRAO: PreferenciasUi = {
   fecharParaBandeja: false,
   atalhoGlobal: ATALHO_GLOBAL_PADRAO,
   notificacoes: true,
+  dicasAtalhos: false,
+  sidebarRecolhida: false,
 };
 
 /**
@@ -35,13 +42,15 @@ export function lerPreferencias(): PreferenciasUi {
     return {
       tema: ['sistema', 'claro', 'escuro'].includes(parsed.tema ?? '')
         ? (parsed.tema as PreferenciaTema) : 'sistema',
-      preset: ['musgo', 'terracota', 'petroleo', 'ocre'].includes(parsed.preset ?? '')
+      preset: ['musgo', 'terracota', 'petroleo', 'ocre', 'violeta', 'rosa', 'azul', 'grafite'].includes(parsed.preset ?? '')
         ? (parsed.preset as PresetCor) : 'musgo',
       fecharParaBandeja: parsed.fecharParaBandeja === true,
       atalhoGlobal: typeof parsed.atalhoGlobal === 'string'
         && parsed.atalhoGlobal.trim() !== ''
         ? parsed.atalhoGlobal : ATALHO_GLOBAL_PADRAO,
       notificacoes: parsed.notificacoes !== false,
+      dicasAtalhos: parsed.dicasAtalhos === true,
+      sidebarRecolhida: parsed.sidebarRecolhida === true,
     };
   } catch {
     return PREFERENCIAS_PADRAO;

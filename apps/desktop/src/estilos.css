@@ -42,19 +42,35 @@
 [data-theme="escuro"][data-preset="petroleo"] { --accent: #7FB8BE; --accent-hover: #97C7CC; --accent-soft: #21373A; --on-accent: #0F2023; --toast-accent: #A5D2D8; }
 [data-preset="ocre"] { --accent: #8A5E0B; --accent-hover: #75500A; --accent-soft: #F2E6C8; --on-accent: #FFFEF9; --toast-accent: #EAC987; }
 [data-theme="escuro"][data-preset="ocre"] { --accent: #D9AE5F; --accent-hover: #E4C07E; --accent-soft: #38301F; --on-accent: #241A05; --toast-accent: #EAC987; }
+[data-preset="violeta"] { --accent: #6D4AC8; --accent-hover: #5D3DB0; --accent-soft: #E9E2F8; --on-accent: #FFFEF9; --toast-accent: #C4B0F0; }
+[data-theme="escuro"][data-preset="violeta"] { --accent: #B79CED; --accent-hover: #C8B2F2; --accent-soft: #32284A; --on-accent: #1E1433; --toast-accent: #C4B0F0; }
+[data-preset="rosa"] { --accent: #C2437E; --accent-hover: #A8376B; --accent-soft: #F9E1EC; --on-accent: #FFFEF9; --toast-accent: #F0AAC8; }
+[data-theme="escuro"][data-preset="rosa"] { --accent: #EC93BC; --accent-hover: #F2AAC9; --accent-soft: #40222F; --on-accent: #2B101D; --toast-accent: #F0AAC8; }
+[data-preset="azul"] { --accent: #2563B8; --accent-hover: #1E539C; --accent-soft: #DEEAF9; --on-accent: #FFFEF9; --toast-accent: #A8CBF2; }
+[data-theme="escuro"][data-preset="azul"] { --accent: #84B6EC; --accent-hover: #9CC5F1; --accent-soft: #22344A; --on-accent: #0F1F33; --toast-accent: #A8CBF2; }
+[data-preset="grafite"] { --accent: #525A63; --accent-hover: #434B54; --accent-soft: #E6E8EA; --on-accent: #FFFEF9; --toast-accent: #C9CED4; }
+[data-theme="escuro"][data-preset="grafite"] { --accent: #B8BFC7; --accent-hover: #CBD1D8; --accent-soft: #2E3338; --on-accent: #1B1F23; --toast-accent: #C9CED4; }
 
 /* Sidebar por preset x tema: claro = escura saturada da cor do preset;
    escuro = ainda mais profunda e dessaturada. Textos tintados da mesma
-   família, contraste legível nos 8 combos. Ação (Nova tarefa) clara
+   família, contraste legível nos 16 combos. Ação (Nova tarefa) clara
    sobre a sidebar escura no tema claro; accent claro no escuro. */
 [data-preset="musgo"] { --sidebar: #24382A; --sidebar-texto: #EDF3E8; --sidebar-suave: #A9BCA6; }
 [data-preset="terracota"] { --sidebar: #4A2718; --sidebar-texto: #F7E9DF; --sidebar-suave: #D8B096; }
 [data-preset="petroleo"] { --sidebar: #17383E; --sidebar-texto: #E4F1F1; --sidebar-suave: #A3C2C6; }
 [data-preset="ocre"] { --sidebar: #40300E; --sidebar-texto: #F6ECD4; --sidebar-suave: #D2B887; }
+[data-preset="violeta"] { --sidebar: #2E1F4D; --sidebar-texto: #F0EAFB; --sidebar-suave: #BCA9E3; }
+[data-preset="rosa"] { --sidebar: #4A1E33; --sidebar-texto: #FAEAF1; --sidebar-suave: #DEA6C0; }
+[data-preset="azul"] { --sidebar: #17304F; --sidebar-texto: #E7F0FB; --sidebar-suave: #A5C2E4; }
+[data-preset="grafite"] { --sidebar: #26292D; --sidebar-texto: #F0F1F2; --sidebar-suave: #ADB3BA; }
 [data-theme="escuro"][data-preset="musgo"] { --sidebar: #151E17; --sidebar-texto: #E6EDE2; --sidebar-suave: #95A691; }
 [data-theme="escuro"][data-preset="terracota"] { --sidebar: #2A190F; --sidebar-texto: #F1E2D6; --sidebar-suave: #BC957C; }
 [data-theme="escuro"][data-preset="petroleo"] { --sidebar: #0F252A; --sidebar-texto: #DFECEC; --sidebar-suave: #89AAAC; }
 [data-theme="escuro"][data-preset="ocre"] { --sidebar: #271F0E; --sidebar-texto: #EFE5CC; --sidebar-suave: #B6A27B; }
+[data-theme="escuro"][data-preset="violeta"] { --sidebar: #1D1433; --sidebar-texto: #ECE5FA; --sidebar-suave: #A794CF; }
+[data-theme="escuro"][data-preset="rosa"] { --sidebar: #2C121E; --sidebar-texto: #F6E3EC; --sidebar-suave: #C48CA6; }
+[data-theme="escuro"][data-preset="azul"] { --sidebar: #0F1F33; --sidebar-texto: #E2EDFA; --sidebar-suave: #8FADD1; }
+[data-theme="escuro"][data-preset="grafite"] { --sidebar: #17191C; --sidebar-texto: #ECEEF0; --sidebar-suave: #9AA1A9; }
 :root, [data-theme="claro"] {
   --sidebar-hover: rgba(255, 255, 255, 0.08);
   --sidebar-ativo: color-mix(in srgb, var(--toast-accent) 30%, transparent);
@@ -180,3 +196,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .amostra-preset[data-preset-amostra="terracota"] { background: #B65435; }
 .amostra-preset[data-preset-amostra="petroleo"] { background: #25636B; }
 .amostra-preset[data-preset-amostra="ocre"] { background: #8A5E0B; }
+.amostra-preset[data-preset-amostra="violeta"] { background: #6D4AC8; }
+.amostra-preset[data-preset-amostra="rosa"] { background: #C2437E; }
+.amostra-preset[data-preset-amostra="azul"] { background: #2563B8; }
+.amostra-preset[data-preset-amostra="grafite"] { background: #525A63; }
