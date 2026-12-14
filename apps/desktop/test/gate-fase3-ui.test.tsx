@@ -336,8 +336,13 @@ describe('app: patch parcial e saída limpa', () => {
     expect(screen.getByRole('button', { name: 'Desfazer exclusão de Tarefa B' }))
       .toBeInTheDocument();
 
+    // Sair fica só em Configurações (fora da sidebar).
+    expect(screen.queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Aparência e tema/ }))
+      .not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Configurações' }));
     // Sair com exclusão pendente: revoga, some o banner e nada executa.
-    await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sair da conta' }));
     expect(await screen.findByLabelText('E-mail')).toBeInTheDocument();
     expect(auth.sair).toHaveBeenCalledWith('token-assinado');
     expect(screen.queryByText(/excluída/)).not.toBeInTheDocument();

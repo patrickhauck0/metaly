@@ -145,7 +145,7 @@ describe('vista Calendário', () => {
 });
 
 describe('aparência encontrável nas configurações', () => {
-  it('seção Aparência no topo com tema segmentado e presets nomeados', async () => {
+  it('seção Aparência no topo com tema segmentado e cor personalizada', async () => {
     const aoMudar = vi.fn();
     render(
       <ModalConfiguracoes configuracoes={configuracoesPadrao(fuso)}
@@ -157,13 +157,8 @@ describe('aparência encontrável nas configurações', () => {
     expect(aoMudar).toHaveBeenCalledWith(
       expect.objectContaining({ tema: 'escuro' }),
     );
-    await userEvent.click(screen.getByRole('radio', { name: 'Preset Terracota' }));
-    expect(aoMudar).toHaveBeenCalledWith(
-      expect.objectContaining({ preset: 'terracota' }),
-    );
-    for (const nome of ['Musgo', 'Petróleo', 'Ocre']) {
-      expect(screen.getByRole('radio', { name: `Preset ${nome}` }))
-        .toBeInTheDocument();
-    }
+    expect(screen.getByLabelText('Escolher cor de destaque')).toBeInTheDocument();
+    expect(screen.getByLabelText('Cor de destaque em hexadecimal')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Preset/ })).not.toBeInTheDocument();
   });
 });

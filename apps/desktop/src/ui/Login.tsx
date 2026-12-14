@@ -58,7 +58,7 @@ export function Login({
       <section className="anim-surgir w-[400px] max-w-full rounded-[24px] bg-superficie p-9 shadow-lg"
         aria-labelledby="titulo-login">
         <div className="mb-6 flex items-center gap-3">
-          <span className="text-destaque"><Logo tamanho={36} /></span>
+          <Logo tamanho={40} />
           <div>
             <h1 id="titulo-login" className="text-xl font-semibold tracking-tight">Metaly</h1>
             <p className="text-sm text-texto-suave">

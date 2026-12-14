@@ -134,21 +134,13 @@ describe('ignorar atrasadas na Semana', () => {
   });
 });
 
-describe('sidebar acompanha tema e preset', () => {
-  it('tokens --sidebar definidos nos 8 combos preset x tema, todos distintos', () => {
-    const combos = [...css.matchAll(
-      /^\[data-preset="(\w+)"\] \{ --sidebar: (#[0-9A-Fa-f]{6});/gm,
-    )];
-    const escuros = [...css.matchAll(
-      /\[data-theme="escuro"\]\[data-preset="(\w+)"\] \{ --sidebar: (#[0-9A-Fa-f]{6});/g,
-    )];
-    expect(combos.map((m) => m[1]).sort()).toEqual(
-      ['musgo', 'ocre', 'petroleo', 'terracota'],
-    );
-    expect(escuros.map((m) => m[1]).sort()).toEqual(
-      ['musgo', 'ocre', 'petroleo', 'terracota'],
-    );
-    const valores = [...combos, ...escuros].map((m) => m[2].toLowerCase());
-    expect(new Set(valores).size).toBe(8);
+describe('sidebar acompanha a cor personalizada', () => {
+  it('CSS sem presets fixos; tokens derivados inline pelo tema', () => {
+    expect(css).not.toContain('[data-preset=');
+    expect(css).not.toContain('.amostra-preset');
+    // Valores iniciais da cor padrão e fórmulas da sidebar por tema.
+    expect(css).toContain('--accent-base: #3f6b4f');
+    expect(css).toContain('--sidebar-ativo: color-mix(in srgb, var(--toast-accent)');
+    expect(css).toContain('--sidebar-acao: var(--accent)');
   });
 });

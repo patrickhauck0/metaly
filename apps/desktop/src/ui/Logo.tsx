@@ -1,12 +1,24 @@
-/** Logo check-folha: SVG próprio, traço sólido, sem gradiente. */
+/**
+ * Logo Metaly: M azul facetado com linha de cometa orbitando.
+ * SVG próprio simplificado (sem partículas), legível em tamanho
+ * pequeno, cores azuis próprias independente do preset de tema.
+ */
 export function Logo({ tamanho = 28 }: { tamanho?: number }) {
   return (
-    <svg width={tamanho} height={tamanho} viewBox="0 0 32 32" role="img"
+    <svg width={tamanho} height={tamanho} viewBox="0 0 48 48" role="img"
       aria-label="Metaly" className="shrink-0">
-      <path d="M26 5C15 6 7 12 6 23c0 1 .2 2 .5 3C8 17 14 11 22 9c-6 3-11 9-13 16 1 .3 2 .5 3 .5C21 25 26 16 26 5Z"
-        fill="currentColor" />
-      <path d="m10 17 4 4 8-9" fill="none" stroke="var(--sidebar)"
-        strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Órbita do cometa */}
+      <ellipse cx="24" cy="24" rx="21" ry="9.5" fill="none"
+        stroke="#2E9BF0" strokeWidth="2.2" strokeLinecap="round"
+        strokeDasharray="86 46" transform="rotate(-18 24 24)" />
+      {/* M facetado */}
+      <path d="M10 38 L14.5 11 L24 25 L33.5 11 L38 38 L30.5 38 L28.8 21.5 L24 28.5 L19.2 21.5 L17.5 38 Z"
+        fill="#1283E6" />
+      <path d="M14.5 11 L24 25 L19.2 21.5 L17.5 38 L10 38 Z" fill="#0B62BE" />
+      <path d="M33.5 11 L38 38 L30.5 38 L28.8 21.5 Z" fill="#35A5F5" />
+      {/* Cabeça do cometa */}
+      <circle cx="41.5" cy="13.5" r="3.4" fill="#7ED3FC" />
+      <circle cx="41.5" cy="13.5" r="1.7" fill="#E0F4FF" />
     </svg>
   );
 }

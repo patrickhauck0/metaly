@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CalendarDays, CalendarRange, CheckCircle2, Cloud, CloudOff, FolderOpen,
-  LogOut, Palette, Pause, Play, Plus, Search, Settings, Sun, Timer, TriangleAlert,
+  CalendarDays, CalendarRange, CheckCircle2, ChevronsLeft, ChevronsRight,
+  Cloud, CloudOff, FolderOpen, Pause, Play, Plus, Search, Settings, Sun,
+  Timer, TriangleAlert,
 } from 'lucide-react';
 import {
   alternarSubtarefa, arquivarMateria, cancelarRevisoesFuturas, capacidadeDoDiaMin,
@@ -331,6 +332,9 @@ export function App({ dependencias }: { dependencias: DependenciasApp }) {
         e.preventDefault(); setFocoAberto((v) => !v);
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault(); buscaRef.current?.focus();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+        e.preventDefault();
+        setPreferencias((p) => ({ ...p, sidebarRecolhida: !p.sidebarRecolhida }));
       } else if ((e.ctrlKey || e.metaKey) && ['1', '2', '3', '4', '5'].includes(e.key)) {
         e.preventDefault();
         setVisao((['hoje', 'semana', 'materias', 'concluidas', 'calendario'] as Visao[])[Number(e.key) - 1]);
@@ -1201,15 +1205,23 @@ export function App({ dependencias }: { dependencias: DependenciasApp }) {
       }),
   };
 
+  const recolhida = preferencias.sidebarRecolhida;
+  const dicas = preferencias.dicasAtalhos;
   const itemNav = (v: Visao, rotulo: string, Icone: typeof Sun, atalho: string) => (
     <button type="button" onClick={() => { setVisao(v); if (v === 'hoje') setFiltroMateriaId(null); }}
       aria-current={visao === v ? 'page' : undefined}
-      className={`group flex h-9 w-full items-center gap-2.5 rounded-nav px-3 text-sm ${
+      aria-label={recolhida ? rotulo : undefined}
+      title={recolhida ? rotulo : undefined}
+      className={`group flex h-9 w-full items-center rounded-nav text-sm ${
+        recolhida ? 'justify-center px-0' : 'gap-2.5 px-3'} ${
         visao === v
           ? 'bg-lateral-ativo font-semibold text-lateral-texto'
           : 'text-lateral-suave hover:bg-lateral-hover hover:text-lateral-texto'}`}>
-      <Icone size={18} strokeWidth={1.8} aria-hidden /> <span className="flex-1 text-left">{rotulo}</span>
-      <kbd className="rounded border border-lateral-suave/30 bg-lateral-hover px-1 py-px text-[10px] font-medium text-lateral-suave opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">{atalho}</kbd>
+      <Icone size={18} strokeWidth={1.8} aria-hidden />
+      {!recolhida && <span className="flex-1 text-left">{rotulo}</span>}
+      {!recolhida && dicas && (
+        <kbd className="rounded border border-lateral-suave/30 bg-lateral-hover px-1 py-px text-[10px] font-medium text-lateral-suave opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">{atalho}</kbd>
+      )}
     </button>
   );
 
@@ -1221,16 +1233,40 @@ export function App({ dependencias }: { dependencias: DependenciasApp }) {
           ? `Sincronização: ${status.texto}` : ''}
       </div>
 
-      <nav className="flex w-[232px] shrink-0 flex-col bg-lateral p-4 text-lateral-texto transition-colors duration-200"
+      <nav className={`flex shrink-0 flex-col bg-lateral text-lateral-texto transition-[width,background-color] duration-200 ${
+        recolhida ? 'w-16 p-2.5' : 'w-[232px] p-4'}`}
         aria-label="Navegação principal">
-        <div className="mb-5 flex items-center gap-2.5 px-2 pt-1">
-          <span className="text-toast-destaque"><Logo /></span> <span className="text-[15px] font-semibold tracking-tight">Metaly</span>
+        <div className={`mb-5 flex items-center pt-1 ${
+          recolhida ? 'flex-col gap-2' : 'gap-2.5 px-2'}`}>
+          <Logo tamanho={recolhida ? 30 : 28} />
+          {!recolhida && (
+            <span className="flex-1 text-[15px] font-semibold tracking-tight">Metaly</span>
+          )}
+          <button type="button"
+            aria-label={recolhida ? 'Expandir sidebar' : 'Recolher sidebar'}
+            aria-expanded={!recolhida}
+            title={recolhida ? 'Expandir sidebar' : 'Recolher sidebar'}
+            onClick={() => setPreferencias(
+              { ...preferencias, sidebarRecolhida: !recolhida },
+            )}
+            className="rounded-full p-1.5 text-lateral-suave hover:bg-lateral-hover hover:text-lateral-texto">
+            {recolhida
+              ? <ChevronsRight size={16} strokeWidth={1.8} aria-hidden />
+              : <ChevronsLeft size={16} strokeWidth={1.8} aria-hidden />}
+          </button>
         </div>
         <button type="button"
+          aria-label="Nova tarefa" title={recolhida ? 'Nova tarefa' : undefined}
           onClick={() => { setVisao('hoje'); entradaTarefaRef.current?.focus(); }}
-          className="mb-5 flex h-10 w-full items-center justify-center gap-2 rounded-pill bg-lateral-acao px-3 text-sm font-semibold text-lateral-acao-texto shadow-md hover:bg-lateral-acao-hover hover:shadow-lg active:scale-[0.98]">
-          <Plus size={16} strokeWidth={1.8} aria-hidden /> Nova tarefa
-          <kbd className="rounded bg-lateral-acao-texto/10 px-1 py-px text-[10px] font-medium opacity-80">Ctrl+N</kbd>
+          className={`mb-5 flex items-center justify-center bg-lateral-acao font-semibold text-lateral-acao-texto shadow-md hover:bg-lateral-acao-hover hover:shadow-lg active:scale-[0.98] ${
+            recolhida
+              ? 'mx-auto h-10 w-10 rounded-full'
+              : 'h-10 w-full gap-2 rounded-pill px-3 text-sm'}`}>
+          <Plus size={16} strokeWidth={1.8} aria-hidden />
+          {!recolhida && <>Nova tarefa</>}
+          {!recolhida && dicas && (
+            <kbd className="rounded bg-lateral-acao-texto/10 px-1 py-px text-[10px] font-medium opacity-80">Ctrl+N</kbd>
+          )}
         </button>
 
         <div className="space-y-0.5">
@@ -1241,10 +1277,12 @@ export function App({ dependencias }: { dependencias: DependenciasApp }) {
           {itemNav('calendario', 'Calendário', CalendarRange, 'Ctrl+5')}
         </div>
 
-        <h2 className="mb-1.5 mt-6 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-lateral-suave">
-          Matérias
-        </h2>
-        <ul className="space-y-0.5 overflow-y-auto">
+        {!recolhida && (
+          <h2 className="mb-1.5 mt-6 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-lateral-suave">
+            Matérias
+          </h2>
+        )}
+        <ul className={`space-y-0.5 overflow-y-auto ${recolhida ? 'mt-6' : ''}`}>
           {materias.filter((m) => !m.arquivada).map((m) => {
             const contador = tarefas.filter(
               (t) => t.materiaId === m.id && t.concluidaEm === null).length;
@@ -1253,78 +1291,99 @@ export function App({ dependencias }: { dependencias: DependenciasApp }) {
                 <button type="button"
                   onClick={() => { setFiltroMateriaId(m.id); setVisao('hoje'); }}
                   aria-pressed={filtroMateriaId === m.id}
-                  className={`flex h-8 w-full items-center gap-2.5 rounded-nav px-3 text-sm ${
+                  aria-label={recolhida ? `${m.nome}, ${contador} pendentes` : undefined}
+                  title={recolhida ? `${m.nome} (${contador})` : undefined}
+                  className={`flex h-8 w-full items-center rounded-nav text-sm ${
+                    recolhida ? 'justify-center px-0' : 'gap-2.5 px-3'} ${
                     filtroMateriaId === m.id
                       ? 'bg-lateral-ativo font-semibold text-lateral-texto'
                       : 'text-lateral-suave hover:bg-lateral-hover hover:text-lateral-texto'}`}>
-                  <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  <span aria-hidden className={`shrink-0 rounded-full ${
+                    recolhida ? 'h-3 w-3' : 'h-2.5 w-2.5'}`}
                     style={{ background: m.cor || 'var(--accent)' }} />
-                  <span className="flex-1 truncate text-left">{m.nome}</span>
-                  <span className="rounded-pill bg-lateral-hover px-1.5 py-px text-[11px] font-medium tabular-nums text-lateral-suave">{contador}</span>
+                  {!recolhida && (
+                    <>
+                      <span className="flex-1 truncate text-left">{m.nome}</span>
+                      <span className="rounded-pill bg-lateral-hover px-1.5 py-px text-[11px] font-medium tabular-nums text-lateral-suave">{contador}</span>
+                    </>
+                  )}
                 </button>
               </li>
             );
           })}
         </ul>
         <button type="button" onClick={() => { setVisao('materias'); setCriarMateriaAberto(true); }}
-          className="mt-1 flex h-8 items-center gap-2 rounded-nav px-3 text-sm text-lateral-suave hover:bg-lateral-hover hover:text-lateral-texto">
-          <Plus size={15} strokeWidth={1.8} aria-hidden /> Nova matéria
+          aria-label="Nova matéria" title={recolhida ? 'Nova matéria' : undefined}
+          className={`mt-1 flex h-8 items-center rounded-nav text-sm text-lateral-suave hover:bg-lateral-hover hover:text-lateral-texto ${
+            recolhida ? 'justify-center px-0' : 'gap-2 px-3'}`}>
+          <Plus size={15} strokeWidth={1.8} aria-hidden />
+          {!recolhida && <>Nova matéria</>}
         </button>
 
         {focoAtivo && sessaoFoco && (
           <button type="button" onClick={() => setFocoAberto(true)}
-            className="mt-4 flex w-full items-center gap-2.5 rounded-grande bg-lateral-hover px-3.5 py-3 text-left ring-1 ring-lateral-suave/20 hover:bg-lateral-ativo"
-            aria-label={`Foco ativo: ${ROTULO_FASE[sessaoFoco.fase]}, abrir painel`}>
+            className={`mt-4 flex w-full items-center rounded-grande bg-lateral-hover text-left ring-1 ring-lateral-suave/20 hover:bg-lateral-ativo ${
+              recolhida ? 'justify-center px-0 py-2.5' : 'gap-2.5 px-3.5 py-3'}`}
+            aria-label={`Foco ativo: ${ROTULO_FASE[sessaoFoco.fase]}, abrir painel`}
+            title={recolhida ? `Foco: ${ROTULO_FASE[sessaoFoco.fase]}` : undefined}>
             {sessaoFoco.status === 'pausada'
               ? <Pause size={16} strokeWidth={1.8} aria-hidden className="anim-pulso text-toast-destaque" />
               : <Play size={16} strokeWidth={1.8} aria-hidden className="anim-pulso text-toast-destaque" />}
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold tabular-nums">
-                {formatarTimer(tempoRestanteMs(sessaoFoco, new Date(agoraMs).toISOString()))}
+            {!recolhida && (
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold tabular-nums">
+                  {formatarTimer(tempoRestanteMs(sessaoFoco, new Date(agoraMs).toISOString()))}
+                </span>
+                <span className="block truncate text-xs text-lateral-suave">
+                  {ROTULO_FASE[sessaoFoco.fase]}
+                  {sessaoFoco.status === 'pausada' && ' · pausado'}
+                  {sessaoFoco.status === 'aguardando' && ' · aguardando você'}
+                </span>
               </span>
-              <span className="block truncate text-xs text-lateral-suave">
-                {ROTULO_FASE[sessaoFoco.fase]}
-                {sessaoFoco.status === 'pausada' && ' · pausado'}
-                {sessaoFoco.status === 'aguardando' && ' · aguardando você'}
-              </span>
-            </span>
+            )}
           </button>
         )}
 
         <div className="mt-auto pt-4">
-          <p className="inline-flex items-center gap-1.5 rounded-pill bg-lateral-hover px-2.5 py-1 text-xs text-lateral-suave">
-            {status.icone === 'ok' && <Cloud size={14} strokeWidth={1.8} aria-hidden />}
-            {status.icone === 'off' && <CloudOff size={14} strokeWidth={1.8} aria-hidden />}
-            {status.icone === 'alerta' && <TriangleAlert size={14} strokeWidth={1.8} aria-hidden />}
-            {status.texto}
-          </p>
-          {snapshot.quarentena.length > 0 && (
+          {recolhida ? (
+            <p className="flex justify-center" title={status.texto}
+              aria-label={`Sincronização: ${status.texto}`}>
+              <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${
+                status.icone === 'ok' ? 'bg-toast-destaque'
+                  : status.icone === 'alerta' ? 'bg-perigo' : 'bg-lateral-suave'}`} />
+            </p>
+          ) : (
+            <p className="inline-flex items-center gap-1.5 rounded-pill bg-lateral-hover px-2.5 py-1 text-xs text-lateral-suave">
+              {status.icone === 'ok' && <Cloud size={14} strokeWidth={1.8} aria-hidden />}
+              {status.icone === 'off' && <CloudOff size={14} strokeWidth={1.8} aria-hidden />}
+              {status.icone === 'alerta' && <TriangleAlert size={14} strokeWidth={1.8} aria-hidden />}
+              {status.texto}
+            </p>
+          )}
+          {!recolhida && snapshot.quarentena.length > 0 && (
             <p className="mt-2 px-1 text-xs text-toast-destaque">
               {snapshot.quarentena.length} alteração(ões) recusada(s) pelo servidor.
             </p>
           )}
-          <div className="mt-3 flex items-center gap-2 px-1">
-            <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lateral-ativo text-sm font-semibold text-lateral-texto">
+          <div className={`mt-3 flex items-center ${
+            recolhida ? 'flex-col gap-2' : 'gap-2 px-1'}`}>
+            <span aria-hidden title={recolhida ? usuario.email : undefined}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lateral-ativo text-sm font-semibold text-lateral-texto">
               {(usuario.nome || usuario.email).trim().charAt(0).toUpperCase()}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{usuario.nome || usuario.email}</span>
-              <span className="block truncate text-xs text-lateral-suave">{usuario.email}</span>
-            </span>
+            {!recolhida && (
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{usuario.nome || usuario.email}</span>
+                <span className="block truncate text-xs text-lateral-suave">{usuario.email}</span>
+              </span>
+            )}
             <button type="button" aria-label="Configurações"
+              title={recolhida ? 'Configurações' : undefined}
               onClick={() => setConfigAberta(true)}
               className="rounded-full p-2 text-lateral-suave hover:bg-lateral-hover hover:text-lateral-texto">
               <Settings size={17} strokeWidth={1.8} aria-hidden />
             </button>
-            <button type="button" aria-label="Sair" onClick={() => void sair()}
-              className="rounded-full p-2 text-lateral-suave hover:bg-lateral-hover hover:text-lateral-texto">
-              <LogOut size={17} strokeWidth={1.8} aria-hidden />
-            </button>
           </div>
-          <button type="button" onClick={() => setConfigAberta(true)}
-            className="mt-2 flex h-8 w-full items-center gap-2 rounded-nav px-3 text-sm font-medium text-lateral-suave hover:bg-lateral-hover hover:text-lateral-texto">
-            <Palette size={15} strokeWidth={1.8} aria-hidden /> Aparência e tema
-          </button>
         </div>
       </nav>
 
@@ -1343,7 +1402,9 @@ export function App({ dependencias }: { dependencias: DependenciasApp }) {
             aria-expanded={focoAberto}
             className="ml-auto inline-flex h-9 shrink-0 items-center gap-2 rounded-pill bg-superficie px-4 text-sm font-medium shadow-sm hover:shadow-md active:scale-[0.98]">
             <Timer size={16} strokeWidth={1.8} aria-hidden /> Foco
-            <kbd className="rounded bg-superficie-2 px-1 py-px text-[10px] font-medium text-texto-suave">Ctrl+Shift+P</kbd>
+            {dicas && (
+              <kbd className="rounded bg-superficie-2 px-1 py-px text-[10px] font-medium text-texto-suave">Ctrl+Shift+P</kbd>
+            )}
           </button>
           <div className="relative w-72 max-w-full">
             <Search size={16} strokeWidth={1.8} aria-hidden
@@ -1352,8 +1413,11 @@ export function App({ dependencias }: { dependencias: DependenciasApp }) {
             <input id="busca" ref={buscaRef} value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar…"
-              className="h-9 w-full rounded-pill border border-transparent bg-superficie-2 py-2 pl-9 pr-16 text-sm placeholder:text-texto-suave focus:border-destaque focus:bg-superficie focus:shadow-md focus:outline-none" />
-            <kbd aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded bg-superficie px-1.5 py-px text-[10px] font-medium text-texto-suave shadow-sm">Ctrl+K</kbd>
+              className={`h-9 w-full rounded-pill border border-transparent bg-superficie-2 py-2 pl-9 text-sm placeholder:text-texto-suave focus:border-destaque focus:bg-superficie focus:shadow-md focus:outline-none ${
+                dicas ? 'pr-16' : 'pr-4'}`} />
+            {dicas && (
+              <kbd aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded bg-superficie px-1.5 py-px text-[10px] font-medium text-texto-suave shadow-sm">Ctrl+K</kbd>
+            )}
           </div>
         </header>
 
@@ -1676,6 +1740,7 @@ export function App({ dependencias }: { dependencias: DependenciasApp }) {
             email: usuario.email,
             aoExportar: exportarDados,
             aoExcluir: excluirConta,
+            aoSair: async () => { setConfigAberta(false); await sair(); },
           }}
           resumoHoras={resumoHorasUi}
           aoFechar={() => setConfigAberta(false)} />

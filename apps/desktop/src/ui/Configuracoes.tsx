@@ -1,10 +1,13 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   DISPONIBILIDADE_PADRAO, POMODORO_PADRAO, REVISAO_PADRAO,
   type Configuracoes as ConfiguracoesTipo,
 } from '@estudos/core';
 import { campo, Modal, rotuloCampo } from './comum';
-import type { PreferenciasUi, PresetCor, PreferenciaTema } from './tema';
+import {
+  normalizarHex, registrarCorRecente,
+  type PreferenciasUi, type PreferenciaTema,
+} from './tema';
 
 /** Configurações padrão do core para conta nova / onboarding pulado. */
 export function configuracoesPadrao(fusoHorario: string): ConfiguracoesTipo {
@@ -129,6 +132,8 @@ export interface OpcoesConta {
   email: string;
   aoExportar: () => Promise<void>;
   aoExcluir: (senhaAtual?: string) => Promise<void>;
+  /** Sair da conta (fica só aqui, fora da sidebar). */
+  aoSair?: () => Promise<void>;
 }
 
 const TEMAS: { valor: PreferenciaTema; rotulo: string; descricao: string }[] = [
@@ -137,19 +142,12 @@ const TEMAS: { valor: PreferenciaTema; rotulo: string; descricao: string }[] = [
   { valor: 'escuro', rotulo: 'Escuro', descricao: 'Tinta escura' },
 ];
 
-const PRESETS: { valor: PresetCor; rotulo: string }[] = [
-  { valor: 'musgo', rotulo: 'Musgo' },
-  { valor: 'terracota', rotulo: 'Terracota' },
-  { valor: 'petroleo', rotulo: 'Petróleo' },
-  { valor: 'ocre', rotulo: 'Ocre' },
-];
-
 export function ModalConfiguracoes({
   configuracoes, aoSalvar, aoFechar, aparelho, conta, resumoHoras,
   preferencias, aoMudarPreferencias,
 }: {
   configuracoes: ConfiguracoesTipo;
-  /** Aparência local (tema/preset): aplica na hora, fora do sync. */
+  /** Aparência local (tema/cor): aplica na hora, fora do sync. */
   preferencias?: PreferenciasUi;
   aoMudarPreferencias?: (p: PreferenciasUi) => void;
   aoSalvar: (config: ConfiguracoesTipo) => Promise<void>;
@@ -172,6 +170,11 @@ export function ModalConfiguracoes({
     String(configuracoes.revisaoPadrao?.duracaoMin ?? REVISAO_PADRAO.duracaoMin),
   );
   const [erro, setErro] = useState('');
+  const [hexDigitado, setHexDigitado] = useState(preferencias?.corPersonalizada ?? '');
+  const [erroHex, setErroHex] = useState('');
+  useEffect(() => {
+    if (preferencias) setHexDigitado(preferencias.corPersonalizada);
+  }, [preferencias?.corPersonalizada]);
   const [atalho, setAtalho] = useState(aparelho?.atalhoGlobal ?? '');
   const [confirmacaoExclusao, setConfirmacaoExclusao] = useState('');
   const [senhaExclusao, setSenhaExclusao] = useState('');
@@ -298,26 +301,98 @@ export function ModalConfiguracoes({
             <span className="mb-1.5 mt-4 block text-xs font-semibold text-texto-suave">
               Cor de destaque
             </span>
-            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Cor de destaque">
-              {PRESETS.map((preset) => (
-                <button key={preset.valor} type="button" role="radio"
-                  aria-checked={preferencias.preset === preset.valor}
-                  aria-label={`Preset ${preset.rotulo}`}
-                  onClick={() => aoMudarPreferencias({ ...preferencias, preset: preset.valor })}
-                  className={`flex items-center gap-2 rounded-grande border px-3.5 py-3 text-left shadow-sm hover:shadow-md ${
-                    preferencias.preset === preset.valor
-                      ? 'border-destaque bg-destaque-suave ring-1 ring-destaque'
-                      : 'border-transparent bg-superficie-2/60 hover:bg-hover'}`}>
-                  <span aria-hidden data-preset-amostra={preset.valor}
-                    className="amostra-preset h-6 w-6 shrink-0 rounded-full border border-borda" />
-                  <span className="text-sm font-medium">{preset.rotulo}</span>
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-sm">
+                <input type="color" aria-label="Escolher cor de destaque"
+                  value={preferencias.corPersonalizada}
+                  onChange={(e) => {
+                    setErroHex('');
+                    aoMudarPreferencias(
+                      { ...preferencias, corPersonalizada: e.target.value },
+                    );
+                  }}
+                  onBlur={(e) => aoMudarPreferencias(
+                    registrarCorRecente(preferencias, e.target.value),
+                  )}
+                  className="h-10 w-14 cursor-pointer rounded-grande border border-borda bg-superficie-2/60 p-1" />
+                Escolher cor
+              </label>
+              <div>
+                <label htmlFor="cfg-cor-hex" className="sr-only">
+                  Cor de destaque em hexadecimal
+                </label>
+                <input id="cfg-cor-hex" value={hexDigitado}
+                  aria-invalid={erroHex !== ''}
+                  aria-describedby={erroHex ? 'cfg-cor-hex-erro' : undefined}
+                  placeholder="#3f6b4f" spellCheck={false}
+                  onChange={(e) => {
+                    setHexDigitado(e.target.value);
+                    const cor = normalizarHex(e.target.value);
+                    if (cor) {
+                      setErroHex('');
+                      aoMudarPreferencias({ ...preferencias, corPersonalizada: cor });
+                    }
+                  }}
+                  onBlur={() => {
+                    const cor = normalizarHex(hexDigitado);
+                    if (cor) {
+                      setErroHex('');
+                      aoMudarPreferencias(registrarCorRecente(preferencias, cor));
+                    } else {
+                      setErroHex('Use um hexadecimal como #7c3aed.');
+                      setHexDigitado(preferencias.corPersonalizada);
+                    }
+                  }}
+                  className="w-28 rounded-grande border border-transparent bg-superficie-2/60 px-3 py-2 font-mono text-sm shadow-sm focus:bg-superficie" />
+              </div>
+              {preferencias.coresRecentes.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-texto-suave">Recentes</span>
+                  {preferencias.coresRecentes.map((cor) => (
+                    <button key={cor} type="button"
+                      aria-label={`Usar cor recente ${cor}`}
+                      aria-pressed={preferencias.corPersonalizada === cor}
+                      title={cor}
+                      onClick={() => aoMudarPreferencias(
+                        registrarCorRecente(preferencias, cor),
+                      )}
+                      style={{ backgroundColor: cor }}
+                      className={`h-8 w-8 rounded-full border shadow-sm hover:shadow-md ${
+                        preferencias.corPersonalizada === cor
+                          ? 'border-destaque ring-2 ring-destaque'
+                          : 'border-borda'}`} />
+                  ))}
+                </div>
+              )}
             </div>
+            {erroHex && (
+              <p id="cfg-cor-hex-erro" role="alert" className="mt-1.5 text-xs text-perigo">
+                {erroHex}
+              </p>
+            )}
             <div aria-hidden className="mt-3 flex items-center gap-2 rounded-grande bg-destaque-suave px-3.5 py-2.5 shadow-sm">
               <span className="h-2.5 w-2.5 rounded-full bg-destaque" />
               <span className="text-sm">Prévia: tarefa de exemplo</span>
-              <span className="ml-auto text-xs font-semibold text-destaque">hoje</span>
+              <span className="ml-auto rounded-pill bg-destaque px-2.5 py-1 text-xs font-semibold text-sobre-destaque">hoje</span>
+            </div>
+            <span className="mb-1.5 mt-5 block text-xs font-semibold text-texto-suave">
+              Interface
+            </span>
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={preferencias.dicasAtalhos}
+                  onChange={(e) => aoMudarPreferencias(
+                    { ...preferencias, dicasAtalhos: e.target.checked },
+                  )} />
+                Mostrar dicas de atalhos de teclado
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={preferencias.sidebarRecolhida}
+                  onChange={(e) => aoMudarPreferencias(
+                    { ...preferencias, sidebarRecolhida: e.target.checked },
+                  )} />
+                Sidebar minimalista (só ícones)
+              </label>
             </div>
           </section>
         )}
@@ -453,6 +528,13 @@ export function ModalConfiguracoes({
               }}>
               Exportar meus dados (JSON)
             </button>
+            {conta.aoSair && (
+              <button type="button" disabled={contaOcupada}
+                className="ml-2 rounded-pill bg-superficie-2 px-4 py-2 text-sm font-medium hover:bg-hover active:scale-[0.98] disabled:opacity-60"
+                onClick={() => { void conta.aoSair?.(); }}>
+                Sair da conta
+              </button>
+            )}
             <div className="mt-5 border-t border-borda/70 pt-4">
               <h4 className="text-sm font-semibold text-perigo">Excluir conta</h4>
               <p className="mt-1 text-sm text-texto-suave">
