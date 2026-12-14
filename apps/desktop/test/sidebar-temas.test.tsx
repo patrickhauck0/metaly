@@ -9,7 +9,10 @@ import { ArmazenamentoMemoria, MotorSync, type TransporteSync } from '../src/syn
 import { App, type DependenciasApp } from '../src/ui/App';
 import { configuracoesPadrao, ModalConfiguracoes } from '../src/ui/Configuracoes';
 import { Logo } from '../src/ui/Logo';
-import { lerPreferencias, PREFERENCIAS_PADRAO } from '../src/ui/tema';
+import {
+  aplicarPreferencias, contraste, derivarTokens, lerPreferencias,
+  normalizarHex, PREFERENCIAS_PADRAO, registrarCorRecente, salvarPreferencias,
+} from '../src/ui/tema';
 
 const sessao: Sessao = {
   usuario: { id: 'u1', nome: 'Patrick', email: 'patrick@exemplo.test' },
@@ -53,8 +56,9 @@ describe('sidebar minimalista, dicas e temas novos', () => {
   it('padrões: dicas desligadas e sidebar expandida', () => {
     expect(PREFERENCIAS_PADRAO.dicasAtalhos).toBe(false);
     expect(PREFERENCIAS_PADRAO.sidebarRecolhida).toBe(false);
+    // Migração: preset antigo vira a cor equivalente.
     localStorage.setItem('metaly-ui', JSON.stringify({ preset: 'violeta' }));
-    expect(lerPreferencias().preset).toBe('violeta');
+    expect(lerPreferencias().corPersonalizada).toBe('#6d4ac8');
     expect(lerPreferencias().dicasAtalhos).toBe(false);
   });
 
@@ -82,7 +86,7 @@ describe('sidebar minimalista, dicas e temas novos', () => {
       .toBeInTheDocument();
   });
 
-  it('configurações: toggles de interface e presets novos', async () => {
+  it('configurações: toggles de interface e cor personalizada', async () => {
     const aoMudar = vi.fn();
     render(
       <ModalConfiguracoes
@@ -106,13 +110,17 @@ describe('sidebar minimalista, dicas e temas novos', () => {
     expect(aoMudar).toHaveBeenCalledWith(
       expect.objectContaining({ sidebarRecolhida: true }),
     );
-    for (const nome of ['Violeta', 'Rosa', 'Azul', 'Grafite']) {
-      expect(screen.getByRole('radio', { name: `Preset ${nome}` }))
-        .toBeInTheDocument();
-    }
-    await userEvent.click(screen.getByRole('radio', { name: 'Preset Violeta' }));
+    expect(screen.queryByRole('radio', { name: /Preset/ })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Escolher cor de destaque')).toBeInTheDocument();
+    const hex = screen.getByLabelText('Cor de destaque em hexadecimal');
+    await userEvent.clear(hex);
+    await userEvent.type(hex, '#7c3aed');
     expect(aoMudar).toHaveBeenCalledWith(
-      expect.objectContaining({ preset: 'violeta' }),
+      expect.objectContaining({ corPersonalizada: '#7c3aed' }),
+    );
+    await userEvent.tab();
+    expect(aoMudar).toHaveBeenCalledWith(
+      expect.objectContaining({ coresRecentes: ['#7c3aed'] }),
     );
     expect(screen.getByRole('button', { name: 'Sair da conta' }))
       .toBeInTheDocument();
@@ -123,5 +131,92 @@ describe('sidebar minimalista, dicas e temas novos', () => {
     expect(screen.getByRole('img', { name: 'Metaly' })).toBeInTheDocument();
     expect(container.innerHTML).toContain('#1283E6');
     expect(container.innerHTML).not.toContain('currentColor');
+  });
+});
+
+describe('cor personalizada RGB', () => {
+  it('normaliza hex e recusa inválido', () => {
+    expect(normalizarHex('#7C3AED')).toBe('#7c3aed');
+    expect(normalizarHex('abc')).toBe('#aabbcc');
+    expect(normalizarHex('#xyz')).toBeNull();
+    expect(normalizarHex('#12345')).toBeNull();
+    expect(normalizarHex('roxo')).toBeNull();
+  });
+
+  it('recentes: máx. 3, sem duplicar, recente primeiro, persiste', () => {
+    let p = PREFERENCIAS_PADRAO;
+    for (const cor of ['#111111', '#222222', '#333333', '#444444']) {
+      p = registrarCorRecente(p, cor);
+    }
+    expect(p.coresRecentes).toEqual(['#444444', '#333333', '#222222']);
+    p = registrarCorRecente(p, '#333333');
+    expect(p.coresRecentes).toEqual(['#333333', '#444444', '#222222']);
+    expect(registrarCorRecente(p, 'invalida')).toBe(p);
+    salvarPreferencias(p);
+    expect(lerPreferencias()).toMatchObject({
+      corPersonalizada: '#333333',
+      coresRecentes: ['#333333', '#444444', '#222222'],
+    });
+  });
+
+  it('derivação: cor arbitrária legível no claro e no escuro', () => {
+    for (const cor of ['#7c3aed', '#facc15', '#0ea5e9', '#111827', '#ffffff', '#000000']) {
+      const claro = derivarTokens(cor, false);
+      const escuro = derivarTokens(cor, true);
+      expect(claro['--accent-base']).toBe(cor);
+      expect(contraste(claro['--accent'], '#fffef9')).toBeGreaterThanOrEqual(3.2);
+      expect(contraste(escuro['--accent'], '#141613')).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(claro['--on-accent'], claro['--accent'])).toBeGreaterThanOrEqual(3);
+      expect(contraste(escuro['--on-accent'], escuro['--accent'])).toBeGreaterThanOrEqual(3);
+      // Sidebar tingida e escura nos dois temas, textos legíveis sobre ela.
+      for (const tokens of [claro, escuro]) {
+        expect(contraste(tokens['--sidebar-texto'], tokens['--sidebar']))
+          .toBeGreaterThanOrEqual(7);
+        expect(contraste(tokens['--sidebar-suave'], tokens['--sidebar']))
+          .toBeGreaterThanOrEqual(4.5);
+      }
+      if (cor !== '#000000') {
+        expect(claro['--sidebar']).not.toBe(escuro['--sidebar']);
+      }
+    }
+    // Cores diferentes geram sidebars diferentes.
+    expect(derivarTokens('#7c3aed', false)['--sidebar'])
+      .not.toBe(derivarTokens('#0ea5e9', false)['--sidebar']);
+  });
+
+  it('aplicarPreferencias grava variáveis inline e limpa data-preset', () => {
+    document.documentElement.dataset.preset = 'musgo';
+    aplicarPreferencias({ ...PREFERENCIAS_PADRAO, tema: 'claro', corPersonalizada: '#7c3aed' });
+    const raiz = document.documentElement;
+    expect(raiz.dataset.theme).toBe('claro');
+    expect(raiz.dataset.preset).toBeUndefined();
+    expect(raiz.style.getPropertyValue('--accent-base')).toBe('#7c3aed');
+    expect(raiz.style.getPropertyValue('--sidebar'))
+      .toBe(derivarTokens('#7c3aed', false)['--sidebar']);
+  });
+
+  it('hex inválido mostra erro e não aplica', async () => {
+    const aoMudar = vi.fn();
+    render(
+      <ModalConfiguracoes
+        configuracoes={configuracoesPadrao('America/Sao_Paulo')}
+        preferencias={{ ...PREFERENCIAS_PADRAO, coresRecentes: ['#7c3aed', '#0ea5e9'] }}
+        aoMudarPreferencias={aoMudar}
+        aoSalvar={vi.fn(async () => undefined)} aoFechar={vi.fn()} />,
+    );
+    const hex = screen.getByLabelText('Cor de destaque em hexadecimal');
+    await userEvent.clear(hex);
+    await userEvent.type(hex, 'roxo');
+    await userEvent.tab();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/hexadecimal/);
+    expect(aoMudar).not.toHaveBeenCalledWith(
+      expect.objectContaining({ corPersonalizada: 'roxo' }),
+    );
+    // Bolinha recente reaplica a cor.
+    await userEvent.click(screen.getByRole('button', { name: 'Usar cor recente #0ea5e9' }));
+    expect(aoMudar).toHaveBeenCalledWith(expect.objectContaining({
+      corPersonalizada: '#0ea5e9',
+      coresRecentes: ['#0ea5e9', '#7c3aed'],
+    }));
   });
 });

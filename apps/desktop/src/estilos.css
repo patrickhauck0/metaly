@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* Tokens semânticos em camadas: papel quente, tinta e verde-musgo.
-   Sidebar tingida pelo preset (versão escura saturada no claro, mais
-   profunda/dessaturada no escuro). Sem gradiente/glass (blur só em
+   Sidebar tingida pela cor personalizada (versão escura no claro,
+   mais profunda no escuro). Sem gradiente/glass (blur só em
    overlay de modal e cabeçalho sticky da agenda). Componentes usam só
    nomes semânticos; nenhum hex solto fora daqui. */
 :root, [data-theme="claro"] {
@@ -33,44 +33,19 @@
   --perigo: #E88A7D; --perigo-soft: #3B2622; --on-perigo: #2A140F;
   --info: #8FC0D8; --info-soft: #22333C;
 }
-/* Presets: accent, hover, soft, texto sobre accent e accent claro p/ toast. */
-[data-preset="musgo"] { --accent: #3F6B4F; --accent-hover: #345C43; --accent-soft: #E3EBDD; --on-accent: #FFFEF9; --toast-accent: #A9CBA9; }
-[data-theme="escuro"][data-preset="musgo"] { --accent: #8FB996; --accent-hover: #A3C7A9; --accent-soft: #26362B; --on-accent: #14201A; --toast-accent: #A9CBA9; }
-[data-preset="terracota"] { --accent: #B65435; --accent-hover: #9E482B; --accent-soft: #F3E0D6; --on-accent: #FFFEF9; --toast-accent: #EFB49C; }
-[data-theme="escuro"][data-preset="terracota"] { --accent: #E08A67; --accent-hover: #EAA082; --accent-soft: #3B2922; --on-accent: #2A160D; --toast-accent: #EFB49C; }
-[data-preset="petroleo"] { --accent: #25636B; --accent-hover: #1E535B; --accent-soft: #DCEAEB; --on-accent: #FFFEF9; --toast-accent: #A5D2D8; }
-[data-theme="escuro"][data-preset="petroleo"] { --accent: #7FB8BE; --accent-hover: #97C7CC; --accent-soft: #21373A; --on-accent: #0F2023; --toast-accent: #A5D2D8; }
-[data-preset="ocre"] { --accent: #8A5E0B; --accent-hover: #75500A; --accent-soft: #F2E6C8; --on-accent: #FFFEF9; --toast-accent: #EAC987; }
-[data-theme="escuro"][data-preset="ocre"] { --accent: #D9AE5F; --accent-hover: #E4C07E; --accent-soft: #38301F; --on-accent: #241A05; --toast-accent: #EAC987; }
-[data-preset="violeta"] { --accent: #6D4AC8; --accent-hover: #5D3DB0; --accent-soft: #E9E2F8; --on-accent: #FFFEF9; --toast-accent: #C4B0F0; }
-[data-theme="escuro"][data-preset="violeta"] { --accent: #B79CED; --accent-hover: #C8B2F2; --accent-soft: #32284A; --on-accent: #1E1433; --toast-accent: #C4B0F0; }
-[data-preset="rosa"] { --accent: #C2437E; --accent-hover: #A8376B; --accent-soft: #F9E1EC; --on-accent: #FFFEF9; --toast-accent: #F0AAC8; }
-[data-theme="escuro"][data-preset="rosa"] { --accent: #EC93BC; --accent-hover: #F2AAC9; --accent-soft: #40222F; --on-accent: #2B101D; --toast-accent: #F0AAC8; }
-[data-preset="azul"] { --accent: #2563B8; --accent-hover: #1E539C; --accent-soft: #DEEAF9; --on-accent: #FFFEF9; --toast-accent: #A8CBF2; }
-[data-theme="escuro"][data-preset="azul"] { --accent: #84B6EC; --accent-hover: #9CC5F1; --accent-soft: #22344A; --on-accent: #0F1F33; --toast-accent: #A8CBF2; }
-[data-preset="grafite"] { --accent: #525A63; --accent-hover: #434B54; --accent-soft: #E6E8EA; --on-accent: #FFFEF9; --toast-accent: #C9CED4; }
-[data-theme="escuro"][data-preset="grafite"] { --accent: #B8BFC7; --accent-hover: #CBD1D8; --accent-soft: #2E3338; --on-accent: #1B1F23; --toast-accent: #C9CED4; }
-
-/* Sidebar por preset x tema: claro = escura saturada da cor do preset;
-   escuro = ainda mais profunda e dessaturada. Textos tintados da mesma
-   família, contraste legível nos 16 combos. Ação (Nova tarefa) clara
-   sobre a sidebar escura no tema claro; accent claro no escuro. */
-[data-preset="musgo"] { --sidebar: #24382A; --sidebar-texto: #EDF3E8; --sidebar-suave: #A9BCA6; }
-[data-preset="terracota"] { --sidebar: #4A2718; --sidebar-texto: #F7E9DF; --sidebar-suave: #D8B096; }
-[data-preset="petroleo"] { --sidebar: #17383E; --sidebar-texto: #E4F1F1; --sidebar-suave: #A3C2C6; }
-[data-preset="ocre"] { --sidebar: #40300E; --sidebar-texto: #F6ECD4; --sidebar-suave: #D2B887; }
-[data-preset="violeta"] { --sidebar: #2E1F4D; --sidebar-texto: #F0EAFB; --sidebar-suave: #BCA9E3; }
-[data-preset="rosa"] { --sidebar: #4A1E33; --sidebar-texto: #FAEAF1; --sidebar-suave: #DEA6C0; }
-[data-preset="azul"] { --sidebar: #17304F; --sidebar-texto: #E7F0FB; --sidebar-suave: #A5C2E4; }
-[data-preset="grafite"] { --sidebar: #26292D; --sidebar-texto: #F0F1F2; --sidebar-suave: #ADB3BA; }
-[data-theme="escuro"][data-preset="musgo"] { --sidebar: #151E17; --sidebar-texto: #E6EDE2; --sidebar-suave: #95A691; }
-[data-theme="escuro"][data-preset="terracota"] { --sidebar: #2A190F; --sidebar-texto: #F1E2D6; --sidebar-suave: #BC957C; }
-[data-theme="escuro"][data-preset="petroleo"] { --sidebar: #0F252A; --sidebar-texto: #DFECEC; --sidebar-suave: #89AAAC; }
-[data-theme="escuro"][data-preset="ocre"] { --sidebar: #271F0E; --sidebar-texto: #EFE5CC; --sidebar-suave: #B6A27B; }
-[data-theme="escuro"][data-preset="violeta"] { --sidebar: #1D1433; --sidebar-texto: #ECE5FA; --sidebar-suave: #A794CF; }
-[data-theme="escuro"][data-preset="rosa"] { --sidebar: #2C121E; --sidebar-texto: #F6E3EC; --sidebar-suave: #C48CA6; }
-[data-theme="escuro"][data-preset="azul"] { --sidebar: #0F1F33; --sidebar-texto: #E2EDFA; --sidebar-suave: #8FADD1; }
-[data-theme="escuro"][data-preset="grafite"] { --sidebar: #17191C; --sidebar-texto: #ECEEF0; --sidebar-suave: #9AA1A9; }
+/* Tokens derivados da cor personalizada: aplicarPreferencias sobrescreve
+   via variáveis inline no root (ver derivarTokens em ui/tema.ts).
+   Estes são só os valores iniciais da cor padrão. */
+:root, [data-theme="claro"] {
+  --accent-base: #3f6b4f; --accent: #3f6b4f; --accent-hover: #365c44;
+  --accent-soft: #e3ebdd; --on-accent: #fffef9; --toast-accent: #a9cba9;
+  --sidebar: #24382a; --sidebar-texto: #edf3e8; --sidebar-suave: #a9bca6;
+}
+[data-theme="escuro"] {
+  --accent: #8fb996; --accent-hover: #a3c7a9; --accent-soft: #26362b;
+  --on-accent: #14201a; --toast-accent: #a9cba9;
+  --sidebar: #151e17; --sidebar-texto: #e6ede2; --sidebar-suave: #95a691;
+}
 :root, [data-theme="claro"] {
   --sidebar-hover: rgba(255, 255, 255, 0.08);
   --sidebar-ativo: color-mix(in srgb, var(--toast-accent) 30%, transparent);
@@ -191,12 +166,3 @@ input[type="checkbox"] { accent-color: var(--accent); }
   background-position: center;
 }
 
-/* Amostras dos presets de aparência (valores dos tokens acima). */
-.amostra-preset[data-preset-amostra="musgo"] { background: #3F6B4F; }
-.amostra-preset[data-preset-amostra="terracota"] { background: #B65435; }
-.amostra-preset[data-preset-amostra="petroleo"] { background: #25636B; }
-.amostra-preset[data-preset-amostra="ocre"] { background: #8A5E0B; }
-.amostra-preset[data-preset-amostra="violeta"] { background: #6D4AC8; }
-.amostra-preset[data-preset-amostra="rosa"] { background: #C2437E; }
-.amostra-preset[data-preset-amostra="azul"] { background: #2563B8; }
-.amostra-preset[data-preset-amostra="grafite"] { background: #525A63; }
